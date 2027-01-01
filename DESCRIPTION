@@ -1,0 +1,23 @@
+Package: shortlist
+Title: Screen Many Machine Learning Models at Once
+Version: 0.1.0
+Authors@R: person("Mubanga", "Nsofu", role = c("aut", "cre", "cph"), email = "RProDigest@protonmail.com")
+Description: Cross-validates every suitable classifier or regressor of the
+    'sklearnR' package on the same folds and returns one leaderboard, as a
+    first look at which models deserve tuning. Inspired by the 'Python' package
+    'lazypredict' <https://github.com/shankarpandala/lazypredict>. Adds
+    baselines that ignore the features, splits that respect groups and time, a
+    mark for models that are too close to the best to call, a time limit per
+    model, and the best models as fitted pipelines ready for a grid search.
+License: GPL-3
+Language: en-GB
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Depends: R (>= 4.1)
+Imports: parallel, sklearnR, stats, utils
+Suggests: ggplot2, testthat (>= 3.0.0), tibble
+Remotes: RProDigest/sklearnR
+Config/testthat/edition: 3
+URL: https://github.com/RProDigest/shortlist
+BugReports: https://github.com/RProDigest/shortlist/issues
+RoxygenNote: 7.3.1
