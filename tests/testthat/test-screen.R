@@ -55,14 +55,14 @@ test_that("regressors are ranked by R squared and RMSE is positive", {
   board <- leaderboard(by_error)
   expect_false(is.unsorted(board$rmse))
   expect_true(all(board$gain[board$model != "DummyRegressor"] > 0))
-  expect_identical(names(shortlist(by_error, 1)), board$model[1])
+  expect_identical(names(whittle(by_error, 1)), board$model[1])
   own <- LazyRegressor$new(
     models = "Ridge", random_state = 1,
     scoring = list("r2", mae = function(m, X, y) -mean(abs(y - m$predict(X)))))
   expect_true(all(c("r2", "mae") %in%
                     names(leaderboard(own$fit(mtcars[-1], mtcars$mpg)))))
   expect_false(any(grepl("MultiTask|Isotonic",
-                         shortlist:::candidate_models("regressor", NULL,
+                         whittlr:::candidate_models("regressor", NULL,
                                                          NULL))))
 })
 
@@ -83,7 +83,7 @@ test_that("gaps, text and logical columns are prepared inside the folds", {
   expect_gt(nrow(raw$failures_), 0)
   given <- LazyClassifier$new(cv = 3, models = quick, random_state = 1,
                               preprocess = sklearnR::PCA$new(2))
-  expect_length(shortlist(given$fit(flowers, species), 1)[[1]]$steps_, 2)
+  expect_length(whittle(given$fit(flowers, species), 1)[[1]]$steps_, 2)
   expect_error(LazyClassifier$new(preprocess = "scale")$fit(flowers, species),
                "preprocess must be")
 })
@@ -117,7 +117,7 @@ test_that("large data are sampled and slow models stopped", {
   expect_message(screen$fit(X, y), "sample of 100 of 400 rows")
   expect_identical(screen$n_rows_, c(used = 100L, given = 400L))
   expect_output(print(screen), "a sample of 400")
-  expect_length(shortlist(screen, 1)$GaussianNB$predict(X), 400)
+  expect_length(whittle(screen, 1)$GaussianNB$predict(X), 400)
   expect_silent(LazyClassifier$new(models = "GaussianNB", max_rows = NULL)$
                   fit(X, y))
   skip_on_cran()
@@ -142,12 +142,12 @@ test_that("top models can be tuned and judged on held-out rows", {
   models <- c("LogisticRegression", "GaussianNB", "RidgeClassifier")
   screen <- LazyClassifier$new(models = models, random_state = 1)
   screen$fit(d$X_train, d$y_train)
-  best <- shortlist(screen, 2)
+  best <- whittle(screen, 2)
   expect_length(best, 2)
   expect_identical(names(best), leaderboard(screen)$model[1:2])
-  expect_length(shortlist(screen, 99), 3)
+  expect_length(whittle(screen, 99), 3)
   search <- sklearnR::GridSearchCV$new(
-    shortlist(screen, 3)$LogisticRegression, list(model__C = c(0.1, 1)),
+    whittle(screen, 3)$LogisticRegression, list(model__C = c(0.1, 1)),
     cv = 3)
   expect_gt(search$fit(d$X_train, d$y_train)$best_score_, 0.8)
   held <- holdout_scores(screen, d$X_test, d$y_test, n = 2)
@@ -160,14 +160,14 @@ test_that("top models can be tuned and judged on held-out rows", {
   cars <- LazyRegressor$new(models = "Ridge", random_state = 1)
   cars$fit(mtcars[1:24, -1], mtcars$mpg[1:24])
   held <- holdout_scores(cars, mtcars[25:32, -1], mtcars$mpg[25:32])
-  p <- shortlist(cars, 1)$Ridge$predict(mtcars[25:32, -1])
+  p <- whittle(cars, 1)$Ridge$predict(mtcars[25:32, -1])
   expect_equal(held$rmse[1], sqrt(mean((mtcars$mpg[25:32] - p)^2)))
 })
 
 test_that("near_best needs a clear gap", {
   folds <- data.frame(model = rep(c("best", "noisy", "behind"), each = 4),
                       s = c(.9, .8, .9, .8, .8, .9, .9, .78, .7, .6, .7, .6))
-  close <- function(name) shortlist:::close_to(folds, name, "best", "s",
+  close <- function(name) whittlr:::close_to(folds, name, "best", "s",
                                                    1 / 3)
   expect_true(close("best"))
   expect_true(close("noisy"))
@@ -205,5 +205,5 @@ test_that("mistakes are explained", {
   expect_error(LazyClassifier$new(models = quick, cv = "five")$
                  fit(flowers, species), "cv must be")
   screen <- LazyClassifier$new(models = quick)$fit(flowers, species)
-  expect_error(shortlist(screen, 0), "positive whole number")
+  expect_error(whittle(screen, 0), "positive whole number")
 })

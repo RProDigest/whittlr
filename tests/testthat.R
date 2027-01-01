@@ -1,4 +1,4 @@
 library(testthat)
-library(shortlist)
+library(whittlr)
 
-test_check("shortlist")
+test_check("whittlr")

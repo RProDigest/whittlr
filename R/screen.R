@@ -39,7 +39,7 @@
 #'
 #' @section Methods:
 #' `$fit(X, y, groups = NULL)` screens the models and returns the object, for
-#' [leaderboard()], [shortlist()] and [holdout_scores()]. `groups` gives the
+#' [leaderboard()], [whittle()] and [holdout_scores()]. `groups` gives the
 #' group of each row, such as a site, whose rows must stay in one fold.
 #'
 #' @section Fitted attributes:
@@ -99,7 +99,7 @@ LazyRegressor <- list(new = function(cv = 5, scoring = NULL, sort_by = NULL,
 new_screen <- function(name, kind, params) {
   check_params(params)
   candidates <- candidate_models(kind, params$models, params$exclude)
-  obj <- structure(new.env(parent = emptyenv()), class = "shortlist_screen")
+  obj <- structure(new.env(parent = emptyenv()), class = "whittlr_screen")
   obj$name <- name
   obj$kind <- kind
   obj$params <- params

@@ -48,7 +48,7 @@ one; \code{-1} uses every core. On Windows it is always one.
 \section{Methods}{
 
 \verb{$fit(X, y, groups = NULL)} screens the models and returns the object, for
-\code{\link[=leaderboard]{leaderboard()}}, \code{\link[=shortlist]{shortlist()}} and \code{\link[=holdout_scores]{holdout_scores()}}. \code{groups} gives the
+\code{\link[=leaderboard]{leaderboard()}}, \code{\link[=whittle]{whittle()}} and \code{\link[=holdout_scores]{holdout_scores()}}. \code{groups} gives the
 group of each row, such as a site, whose rows must stay in one fold.
 }
 

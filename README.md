@@ -1,11 +1,11 @@
-# shortlist <img src="man/figures/logo.png" align="right" height="139" alt="shortlist hex logo" />
+# whittlr <img src="man/figures/logo.png" align="right" height="139" alt="whittlr hex logo" />
 
 <!-- badges: start -->
-[![R-CMD-check](https://github.com/RProDigest/shortlist/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/RProDigest/shortlist/actions/workflows/R-CMD-check.yaml)
+[![R-CMD-check](https://github.com/RProDigest/whittlr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/RProDigest/whittlr/actions/workflows/R-CMD-check.yaml)
 [![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE.md)
 <!-- badges: end -->
 
-shortlist tries every suitable model of
+whittlr tries every suitable model of
 [sklearnR](https://github.com/RProDigest/sklearnR) on your data and returns one
 leaderboard. It is a first look: use it to choose two or three models to tune,
 not to pick a winner.
@@ -18,15 +18,15 @@ It is inspired by the Python package
 
 ```r
 # install.packages("remotes")
-remotes::install_github("RProDigest/shortlist")
+remotes::install_github("RProDigest/whittlr")
 ```
 
-## Screen, shortlist, tune, validate
+## Screen, whittle, tune, validate
 
 ```r
 library(tidyverse)
 library(sklearnR)
-library(shortlist)
+library(whittlr)
 
 d <- iris |>
   select(-Species) |>
@@ -42,9 +42,9 @@ leaderboard(screen) |>
 
 autoplot(screen)
 
-# shortlist and tune
+# whittle down and tune
 search <- GridSearchCV$new(
-  shortlist(screen, n = 10)$LogisticRegression,
+  whittle(screen, n = 10)$LogisticRegression,
   list(model__C = c(0.1, 1, 10))
 )
 search$fit(d$X_train, d$y_train)
@@ -85,5 +85,5 @@ holdout_scores(screen, d$X_test, d$y_test, n = 3)
 
 ## Licence
 
-GPL-3. shortlist is an independent project and is not affiliated with Lazy
+GPL-3. whittlr is an independent project and is not affiliated with Lazy
 Predict or scikit-learn.

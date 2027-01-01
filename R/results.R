@@ -83,15 +83,15 @@ close_to <- function(folds, name, best, by, test_share) {
 #'   models = c("LogisticRegression", "GaussianNB"), random_state = 1
 #' )
 #' screen$fit(iris[1:4], iris$Species)
-#' best <- shortlist(screen, n = 1)
+#' best <- whittle(screen, n = 1)
 #' names(best)
 #'
 #' search <- sklearnR::GridSearchCV$new(
-#'   shortlist(screen, 2)$LogisticRegression,
+#'   whittle(screen, 2)$LogisticRegression,
 #'   list(model__C = c(0.1, 1, 10)), cv = 3
 #' )
 #' search$fit(iris[1:4], iris$Species)$best_params_
-shortlist <- function(object, n = 3) {
+whittle <- function(object, n = 3) {
   check_screen(object)
   if (!is_positive(n) || n != floor(n)) {
     stop("n must be a positive whole number", call. = FALSE)
@@ -111,7 +111,7 @@ shortlist <- function(object, n = 3) {
 #' chosen for being the best. Keep some rows out of `$fit()` and use them here,
 #' once, for an honest estimate.
 #'
-#' @inheritParams shortlist
+#' @inheritParams whittle
 #' @param X,y Features and target of the held-out rows.
 #' @return A data frame (a tibble when 'tibble' is installed) with one row per
 #'   model: the best `n` in the order of the leaderboard, then the baseline.
@@ -129,7 +129,7 @@ holdout_scores <- function(object, X, y, n = 3) {
   if (!identical(names(data$X), names(object$data_$X))) {
     stop("X must have the same columns as in fit", call. = FALSE)
   }
-  models <- shortlist(object, n)
+  models <- whittle(object, n)
   models[[object$baseline_]] <- build_model(
     object$baseline_, object$steps_, object$params$random_state)$
     fit(object$data_$X, object$data_$y)
@@ -166,14 +166,14 @@ as_scorer <- function(metric) {
 }
 
 check_screen <- function(object) {
-  if (!inherits(object, "shortlist_screen")) {
+  if (!inherits(object, "whittlr_screen")) {
     stop("object must be a LazyClassifier or LazyRegressor", call. = FALSE)
   }
   if (is.null(object$scores_)) stop("Call fit first", call. = FALSE)
 }
 
 #' @export
-print.shortlist_screen <- function(x, ...) {
+print.whittlr_screen <- function(x, ...) {
   if (is.null(x$scores_)) {
     cat(x$name, "(not fitted)\n")
     return(invisible(x))
@@ -207,7 +207,7 @@ print.shortlist_screen <- function(x, ...) {
 #' )
 #' screen$fit(iris[1:4], iris$Species)
 #' if (requireNamespace("ggplot2", quietly = TRUE)) ggplot2::autoplot(screen)
-autoplot.shortlist_screen <- function(object, n = 15, ...) {
+autoplot.whittlr_screen <- function(object, n = 15, ...) {
   board <- as.data.frame(leaderboard(object, sd = TRUE))
   by <- object$sort_by_
   baseline <- board[[by]][board$model == object$baseline_]
